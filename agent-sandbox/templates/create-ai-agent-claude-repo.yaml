@@ -64,12 +64,13 @@ spec:
     - title: Agent Configuration
       required:
         - model
-        - anthropicApiKey
       properties:
+        # No API key: developers sign in with their own Claude account in the
+        # terminal — `claude` → press `c` for the login URL → paste the code back.
         model:
           title: Model
           type: string
-          description: The Anthropic model Claude Code runs on (ANTHROPIC_MODEL env var).
+          description: The default Claude model (ANTHROPIC_MODEL env var). Switch in-session with /model.
           default: claude-sonnet-4-6
           enum:
             - claude-opus-4-8
@@ -79,11 +80,6 @@ spec:
             - Claude Opus 4.8
             - Claude Sonnet 4.6
             - Claude Haiku 4.5
-        anthropicApiKey:
-          title: Anthropic API Key
-          type: string
-          description: The Anthropic API key Claude Code uses (ANTHROPIC_API_KEY).
-          ui:field: Secret
 
   steps:
     - id: create-component
@@ -106,8 +102,7 @@ spec:
         # init container; reach the agent with `kubectl exec -it <pod> -- claude`.
         workloadDetails:
           envVars:
-            - key: ANTHROPIC_API_KEY
-              value: ${{ secrets.anthropicApiKey }}
+            # No ANTHROPIC_API_KEY: auth is done by the developer via `claude` login.
             - key: ANTHROPIC_MODEL
               value: ${{ parameters.model }}
             - key: GIT_REPO_URL
